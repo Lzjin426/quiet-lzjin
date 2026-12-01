@@ -314,7 +314,7 @@ fn every_command_has_help() {
     let lib = library(&[]);
     for c in ["ls", "find", "outline", "read", "blocks", "links", "check", "new", "mkdir", "insert", "replace", "delete", "move", "set", "rename", "mv", "rm", "table", "board", "history", "restore", "trash", "untrash", "import", "run", "call", "mcp", "guide", "telemetry", "folders", "open", "duplicate", "pin"] {
         let out = ok(&lib, &["help", c]);
-        assert!(out.starts_with(&format!("quiet {c}")), "{c}: {out}");
+        assert!(out.starts_with(&format!("quiet-lzjin {c}")), "{c}: {out}");
     }
     assert!(ok(&lib, &["insert", "--help"]).contains("--after"));
 }
@@ -458,10 +458,10 @@ fn titles_may_hold_a_hash() {
 #[test]
 fn the_guide_is_the_skills_reference() {
     let lib = library(&[]);
-    let repo = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../skills/quiet-md/references/guide.md")).unwrap();
+    let repo = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../skills/quiet-lzjin/references/guide.md")).unwrap();
     assert_eq!(ok(&lib, &["guide"]).replace("\r\n", "\n"), repo.replace("\r\n", "\n"));
     assert!(!quiet(&lib, &["skill", "install"]).stdout.is_empty(), "quiet skill is the guide too; nothing installs");
-    let skill = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../skills/quiet-md/SKILL.md")).unwrap().replace("\r\n", "\n");
+    let skill = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../skills/quiet-lzjin/SKILL.md")).unwrap().replace("\r\n", "\n");
     assert!(skill.starts_with("---\nname: quiet-md\ndescription: "), "the frontmatter comes first");
 }
 
@@ -750,7 +750,7 @@ fn wiki_links_look_in_their_own_folder_first() {
     assert!(String::from_utf8_lossy(&folders_run(&file, &["insert", "Notes", "--md", "[[Box]]"]).stderr).contains("other top-level folders match"));
 }
 
-/// `quiet folders`: the sidebar's list in `folders.json`, written by the same code as the app's
+/// `quiet-lzjin folders`: the sidebar's list in `folders.json`, written by the same code as the app's
 /// 添加文件夹 / 从侧栏移除, with its checks.
 #[test]
 fn folders_add_list_and_remove() {
@@ -801,7 +801,7 @@ fn folders_add_list_and_remove() {
     assert!(notes.join("a.md").is_file() && notes.join(".quiet").is_dir() && code.join("Cargo.toml").is_file());
 }
 
-/// `quiet open`: the link handed to the system names the document, its block (pinned), a
+/// `quiet-lzjin open`: the link handed to the system names the document, its block (pinned), a
 /// folder or the trash; `new --open` opens what it made.
 #[test]
 fn open_hands_over_a_link() {
@@ -871,9 +871,9 @@ fn pins_and_duplicates() {
     assert!(entry(&lib, "Copy 2").is_object());
 }
 
-/// `quiet guide import` (设置 › 关于 › 导入最新的开始指南): a dry run writes nothing; then the
+/// `quiet-lzjin guide import` (设置 › 关于 › 导入最新的开始指南): a dry run writes nothing; then the
 /// guide in each language as a folder of its own, beside what is there, numbered the second
-/// time; its links all reach a page inside (`quiet check`); `quiet guide` still prints the guide.
+/// time; its links all reach a page inside (`quiet-lzjin check`); `quiet-lzjin guide` still prints the guide.
 #[test]
 fn guide_import_makes_a_folder_of_its_own() {
     let lib = library(&[("Plan", PLAN)]);

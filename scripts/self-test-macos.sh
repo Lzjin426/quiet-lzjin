@@ -23,6 +23,6 @@ if codesign -dv "$app" 2>&1 | grep -q '^TeamIdentifier=[A-Z0-9]'; then
   spctl --assess --type execute "$app"
 fi
 status=0
-"$app/Contents/MacOS/quiet_md" --self-test "$out/run" "$out/report.json" || status=$?
+"$app/Contents/MacOS/quiet-lzjin-app" --self-test "$out/run" "$out/report.json" || status=$?
 echo "self-test output: $out"
 exit "$status"

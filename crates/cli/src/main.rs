@@ -1,6 +1,6 @@
 //! `quiet`: the Quiet library from the command line. Each command is one
-//! `Session` operation and its commit; `quiet run` hands the same operations
-//! to a JavaScript script, and `quiet mcp` both to an MCP client. Output is
+//! `Session` operation and its commit; `quiet-lzjin run` hands the same operations
+//! to a JavaScript script, and `quiet-lzjin mcp` both to an MCP client. Output is
 //! compact text, `--json` for JSON; errors go to stderr with a code and a
 //! hint, and the exit status says which kind.
 
@@ -27,8 +27,8 @@ use fail::{R, fail};
 use session::Session;
 
 /// The full guide for agents: the skill's reference in the repository
-/// (skills/quiet-md, installed with `npx skills add`), the one copy.
-pub const GUIDE: &str = include_str!("../../../skills/quiet-md/references/guide.md");
+/// (skills/quiet-lzjin, installed with `npx skills add`), the one copy.
+pub const GUIDE: &str = include_str!("../../../skills/quiet-lzjin/references/guide.md");
 
 /// `read` prints at most this much unless `--max-chars` says otherwise (0: all).
 const READ_CAP: u64 = 40_000;
@@ -43,7 +43,7 @@ const FLAGS: &[&str] = &["force", "json", "dry-run", "section", "no-heading", "r
 
 pub fn parse(raw: Vec<String>) -> R<Args> {
     let a = parse_as(raw.clone(), false)?;
-    // `quiet table …`: `--end FIELD` (a view's end date) takes a value, and `--stats` may
+    // `quiet-lzjin table …`: `--end FIELD` (a view's end date) takes a value, and `--stats` may
     if a.pos.first().map(String::as_str) == Some("table") { parse_as(raw, true) } else { Ok(a) }
 }
 
@@ -70,7 +70,7 @@ impl Args {
     fn has(&self, f: &str) -> bool { self.flags.iter().any(|x| x == f) }
     fn get(&self, k: &str) -> Option<&str> { self.opt.get(k).and_then(|v| v.last()).map(String::as_str) }
     fn all(&self, k: &str) -> &[String] { self.opt.get(k).map_or(&[], Vec::as_slice) }
-    fn nth(&self, i: usize, what: &str) -> R<&str> { self.pos.get(i).map(String::as_str).ok_or_else(|| fail("usage", format!("missing {what}")).hint("`quiet help COMMAND` shows how to call it")) }
+    fn nth(&self, i: usize, what: &str) -> R<&str> { self.pos.get(i).map(String::as_str).ok_or_else(|| fail("usage", format!("missing {what}")).hint("`quiet-lzjin help COMMAND` shows how to call it")) }
 }
 
 /// Standard input, or what an MCP client sent in its place.
@@ -139,7 +139,7 @@ fn csv_arg(a: &Args, input: &mut Input) -> R<Option<String>> {
     }
 }
 
-/// The `quiet table field|view …` and `table new|rename|remove|import` calls.
+/// The `quiet-lzjin table field|view …` and `table new|rename|remove|import` calls.
 fn table_calls(sub: &str, a: &mut Args, input: &mut Input, v: &mut Value) -> R<&'static str> {
     let two = |a: &Args, what: &str| -> R<String> { a.nth(1, what).map(str::to_string) };
     // `field add DOC …`: the second word picks the operation
@@ -220,7 +220,7 @@ fn to_calls(cmd: &str, a: &mut Args, input: &mut Input) -> R<(Vec<(String, Value
         v["doc"] = json!(a.nth(0, "a document")?);
         v["split"] = json!(true);
         if need_ref { v["need_ref"] = json!(true); }
-        // `quiet delete 周报 风险` as `quiet delete 周报#风险`; `--at` wins.
+        // `quiet-lzjin delete 周报 风险` as `quiet-lzjin delete 周报#风险`; `--at` wins.
         let second = (need_ref || matches!(cmd, "read" | "cat" | "blocks")) && a.pos.len() == 2;
         put(v, "at", a.get("at").map(str::to_string).or(second.then(|| a.pos[1].clone())));
         put(v, "rev", a.get("expect-rev"));
@@ -243,9 +243,9 @@ fn to_calls(cmd: &str, a: &mut Args, input: &mut Input) -> R<(Vec<(String, Value
         ("links", _) => { with_doc(&mut v, false)?; "links" }
         ("check", _) => "check",
         ("history", _) => { with_doc(&mut v, false)?; put(&mut v, "version", a.pos.get(1).cloned()); "history" }
-        ("restore", _) => { with_doc(&mut v, false)?; v["version"] = json!(a.nth(1, "a version (from `quiet history DOC`)")?); "restore" }
-        ("trash", _) => { if !a.pos.is_empty() { return Err(fail("usage", "`quiet trash` lists the trash; `quiet rm DOC` moves a document there")); } "trash_list" }
-        ("untrash", _) => { v["name"] = json!(a.nth(0, "a title or id from `quiet trash`")?); "untrash" }
+        ("restore", _) => { with_doc(&mut v, false)?; v["version"] = json!(a.nth(1, "a version (from `quiet-lzjin history DOC`)")?); "restore" }
+        ("trash", _) => { if !a.pos.is_empty() { return Err(fail("usage", "`quiet-lzjin trash` lists the trash; `quiet-lzjin rm DOC` moves a document there")); } "trash_list" }
+        ("untrash", _) => { v["name"] = json!(a.nth(0, "a title or id from `quiet-lzjin trash`")?); "untrash" }
         // 导入最新的开始指南, as Settings › About does in the app.
         ("guide", _) => { put(&mut v, "folder", a.get("in")); put(&mut v, "lang", a.get("lang")); "guide_import" }
         ("import", _) => {
@@ -320,7 +320,7 @@ fn to_calls(cmd: &str, a: &mut Args, input: &mut Input) -> R<(Vec<(String, Value
             let write = WRITES.contains(&op.as_str());
             return Ok((vec![(op, args)], write));
         }
-        _ => return Err(fail("usage", format!("unknown command {cmd:?}")).hint("`quiet help` lists the commands")),
+        _ => return Err(fail("usage", format!("unknown command {cmd:?}")).hint("`quiet-lzjin help` lists the commands")),
     };
     Ok((vec![(op.to_string(), v)], WRITES.contains(&op)))
 }
@@ -345,7 +345,7 @@ fn main() {
 pub fn execute(raw: Vec<String>, mut input: Input, out: &mut String) -> R<()> {
     let mut a = parse(raw)?;
     if a.pos.is_empty() {
-        *out += &if a.has("version") { format!("quiet {}\n", env!("CARGO_PKG_VERSION")) } else { format!("{}\n", help::HELP) };
+        *out += &if a.has("version") { format!("quiet-lzjin {}\n", env!("CARGO_PKG_VERSION")) } else { format!("{}\n", help::HELP) };
         return Ok(());
     }
     let cmd = a.pos.remove(0);
@@ -353,7 +353,7 @@ pub fn execute(raw: Vec<String>, mut input: Input, out: &mut String) -> R<()> {
         "help" => { *out += &help::of(a.pos.first().map(String::as_str))?; return Ok(()); }
         // `guide import`: a write like the others, below.
         "guide" | "skill" if a.pos.first().map(String::as_str) != Some("import") => { *out += GUIDE; return Ok(()); }
-        "version" => { *out += &format!("quiet {}\n", env!("CARGO_PKG_VERSION")); return Ok(()); }
+        "version" => { *out += &format!("quiet-lzjin {}\n", env!("CARGO_PKG_VERSION")); return Ok(()); }
         "telemetry" => { *out += &usage::command(a.pos.first().map(String::as_str))?; return Ok(()); }
         _ if a.has("help") => { *out += &help::of(Some(&cmd))?; return Ok(()); }
         // The sidebar's list, which may be empty: no library to open first.

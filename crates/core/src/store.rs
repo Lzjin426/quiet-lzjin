@@ -678,9 +678,9 @@ struct Local {
 }
 
 /// The default library's folder, in the user's Documents (`Store::default_in`).
-pub const DEFAULT_NAME: &str = "Quiet Notes";
+pub const DEFAULT_NAME: &str = "Quiet-lzjin Notes";
 /// What builds before 2026-11-26 named it; a library by that name stays the default.
-pub const OLD_DEFAULT_NAME: &str = "Quiet.md";
+pub const OLD_DEFAULT_NAME: &str = "Quiet-lzjin.md";
 
 /// `library.json`: where the library is when it isn't the default.
 #[derive(Serialize, Deserialize)]
@@ -4207,17 +4207,17 @@ mod tests {
     fn someone_new_gets_quiet_notes_and_an_old_library_stays_the_default() {
         let docs = crate::vfs::temp_dir().join(format!("fdl-test-docs-{}", uuid::Uuid::new_v4()));
         crate::vfs::create_dir_all(&docs).unwrap();
-        assert_eq!(Store::default_in(&docs), docs.join("Quiet Notes"), "a new install");
-        crate::vfs::create_dir_all(docs.join("Quiet.md")).unwrap();
-        assert_eq!(Store::default_in(&docs), docs.join("Quiet.md"), "a library builds before made, at the default place");
-        crate::vfs::create_dir_all(docs.join("Quiet Notes").join(INTERNAL)).unwrap();
-        assert_eq!(Store::default_in(&docs), docs.join("Quiet.md"), "both there: the old one, nothing doubled");
+        assert_eq!(Store::default_in(&docs), docs.join("Quiet-lzjin Notes"), "a new install");
+        crate::vfs::create_dir_all(docs.join("Quiet-lzjin.md")).unwrap();
+        assert_eq!(Store::default_in(&docs), docs.join("Quiet-lzjin.md"), "a library builds before made, at the default place");
+        crate::vfs::create_dir_all(docs.join("Quiet-lzjin Notes").join(INTERNAL)).unwrap();
+        assert_eq!(Store::default_in(&docs), docs.join("Quiet-lzjin.md"), "both there: the old one, nothing doubled");
         let elsewhere = docs.join("Elsewhere");
         assert_eq!(Store::chosen(Some(elsewhere.clone()), || Store::default_in(&docs)), elsewhere, "library.json's place, whatever is in Documents");
-        assert_eq!(Store::chosen(Some("relative".into()), || Store::default_in(&docs)), docs.join("Quiet.md"), "a pointer that isn't a place: the default");
-        // Earlier builds read only library.json and look in Quiet.md without it: anywhere else is written down.
-        assert!(Store::needs_no_pointer(&docs.join("Quiet.md"), &docs));
-        assert!(!Store::needs_no_pointer(&docs.join("Quiet Notes"), &docs) && !Store::needs_no_pointer(&elsewhere, &docs));
+        assert_eq!(Store::chosen(Some("relative".into()), || Store::default_in(&docs)), docs.join("Quiet-lzjin.md"), "a pointer that isn't a place: the default");
+        // Earlier builds read only library.json and look in Quiet-lzjin.md without it: anywhere else is written down.
+        assert!(Store::needs_no_pointer(&docs.join("Quiet-lzjin.md"), &docs));
+        assert!(!Store::needs_no_pointer(&docs.join("Quiet-lzjin Notes"), &docs) && !Store::needs_no_pointer(&elsewhere, &docs));
         let _ = crate::vfs::remove_dir_all(&docs);
     }
 

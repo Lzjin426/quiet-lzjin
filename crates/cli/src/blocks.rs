@@ -5,7 +5,7 @@
 //! fingerprint, else the one block in the document that has it is taken
 //! (it moved), else the ref is stale. So a ref read before someone else
 //! edited the document still finds its block or fails; it never edits
-//! another one. Inside one `quiet run` a block also has an id (`b17`) that
+//! another one. Inside one `quiet-lzjin run` a block also has an id (`b17`) that
 //! stays put however the document is edited. Table cells have no refs.
 
 use fdl_core::model::{Block, BlockId, BlockKind, Document, InlineDocLink, InlineKind, Marks, RichText};
@@ -78,7 +78,7 @@ pub fn resolve(doc: &Document, anchor: &str) -> R<BlockId> {
     let all = items(doc);
     if let Some(n) = a.strip_prefix('b').and_then(|n| n.parse::<u64>().ok()) {
         return all.iter().find(|it| it.block.id.0 == n).map(|it| it.block.id)
-            .ok_or_else(|| fail("stale_ref", format!("block {a} is not in this document (ids last only for one `quiet run`)")).hint("look the block up again with blocks() or outline()"));
+            .ok_or_else(|| fail("stale_ref", format!("block {a} is not in this document (ids last only for one `quiet-lzjin run`)")).hint("look the block up again with blocks() or outline()"));
     }
     let bare = a.trim_start_matches('#');
     let (at, fp) = match bare.split_once('~') { Some((p, f)) => (p, Some(f)), None => (bare, None) };
@@ -89,7 +89,7 @@ pub fn resolve(doc: &Document, anchor: &str) -> R<BlockId> {
         let here = all.iter().find(|it| it.path == path);
         let Some(fp) = fp else {
             return here.map(|it| it.block.id)
-                .ok_or_else(|| fail("stale_ref", format!("no block at {a} ({} top-level blocks)", doc.blocks.len())).hint("the document may have changed; run `quiet outline` (or blocks()) for current refs"));
+                .ok_or_else(|| fail("stale_ref", format!("no block at {a} ({} top-level blocks)", doc.blocks.len())).hint("the document may have changed; run `quiet-lzjin outline` (or blocks()) for current refs"));
         };
         if let Some(it) = here.filter(|it| fingerprint(it.block) == fp) { return Ok(it.block.id); }
         // It moved: the one block with that fingerprint.
@@ -100,7 +100,7 @@ pub fn resolve(doc: &Document, anchor: &str) -> R<BlockId> {
             (0, None) => format!("no block at #{at} any more, and none like the one you read"),
             (n, _) => format!("{n} blocks match {a}, none at #{at}"),
         });
-        return Err(stale.hint("the document changed since you read it: run `quiet outline` or `quiet blocks` again for current refs"));
+        return Err(stale.hint("the document changed since you read it: run `quiet-lzjin outline` or `quiet-lzjin blocks` again for current refs"));
     }
     let heads: Vec<&Item> = all.iter().filter(|it| heading_level(it.block).is_some()).collect();
     if let Some(it) = heads.iter().find(|it| text_of(it.block).trim() == bare) { return Ok(it.block.id); }
@@ -108,7 +108,7 @@ pub fn resolve(doc: &Document, anchor: &str) -> R<BlockId> {
     let hits: Vec<&&Item> = heads.iter().filter(|it| text_of(it.block).to_lowercase().contains(&low)).collect();
     match hits.len() {
         1 => Ok(hits[0].block.id),
-        0 => Err(fail("bad_ref", format!("no block or heading matches {a:?}")).hint("use a ref like #3 or #2.1 from `quiet outline`, or a heading's text")),
+        0 => Err(fail("bad_ref", format!("no block or heading matches {a:?}")).hint("use a ref like #3 or #2.1 from `quiet-lzjin outline`, or a heading's text")),
         _ => Err(fail("ambiguous_ref", format!("{} headings contain {a:?}: {}", hits.len(), hits.iter().map(|it| format!("{} {}", pin(it), text_of(it.block))).collect::<Vec<_>>().join("; "))).hint("use one of the refs")),
     }
 }

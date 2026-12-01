@@ -1,7 +1,7 @@
 //! What the CLI asks of the app rather than of the library: which folders the
-//! sidebar lists (`quiet folders`, the same `folders.json` and the same
+//! sidebar lists (`quiet-lzjin folders`, the same `folders.json` and the same
 //! `TopFolders` code as 添加文件夹 / 从侧栏移除; a running app follows the file), and
-//! showing a document or folder there (`quiet open`, a `quietmd://` link the
+//! showing a document or folder there (`quiet-lzjin open`, a `quietmd://` link the
 //! system hands to the app, launching it if need be).
 
 use std::path::{Path, PathBuf};
@@ -32,7 +32,7 @@ fn folder_json(r: &TopFolder, default: bool) -> Value {
     json!({ "name": r.name(), "path": r.path, "key": r.key, "default": default, "available": r.error.is_none(), "error": r.error })
 }
 
-/// `quiet folders [add PATH | remove NAME]`.
+/// `quiet-lzjin folders [add PATH | remove NAME]`.
 pub fn folders(a: &Args, out: &mut String) -> R<()> {
     let json_out = a.has("json");
     let mut pos = a.pos.iter().map(String::as_str);
@@ -42,7 +42,7 @@ pub fn folders(a: &Args, out: &mut String) -> R<()> {
             let first = tops.first().map(|r| r.key.clone());
             let list: Vec<Value> = tops.folders.iter().map(|r| folder_json(r, first.as_deref() == Some(&r.key))).collect();
             if json_out { *out += &format!("{}\n", json!({ "folders": list })); return Ok(()); }
-            if list.is_empty() { *out += "no folders yet: `quiet folders add PATH` adds one\n"; }
+            if list.is_empty() { *out += "no folders yet: `quiet-lzjin folders add PATH` adds one\n"; }
             for r in &tops.folders {
                 let mut line = format!("{}\t{}\tkey {}", r.name(), r.path.display(), r.key);
                 if first.as_deref() == Some(&r.key) { line += "\tdefault"; }
@@ -60,7 +60,7 @@ pub fn folders(a: &Args, out: &mut String) -> R<()> {
             // Inside an open top-level folder or holding one is fine: a view of its own of the same files.
             match tops.check(&dir) {
                 Ok(_) => {}
-                Err(AddError::Open(k)) => return Err(fail("already_open", format!("{} is already open", name(&tops, &k))).hint("`quiet folders` lists what is open")),
+                Err(AddError::Open(k)) => return Err(fail("already_open", format!("{} is already open", name(&tops, &k))).hint("`quiet-lzjin folders` lists what is open")),
                 Err(AddError::TooBroad) => return Err(fail("too_broad", format!("{} is a disk's top or the home folder", dir.display())).hint("add Documents, Desktop and other folders one at a time")),
                 // The same check as 添加文件夹 in the app.
                 Err(AddError::System) => return Err(fail("too_broad", format!("{} is a system folder", dir.display())).hint("add the folder your notes are in, e.g. ~/Documents/Notes")),
@@ -84,14 +84,14 @@ pub fn folders(a: &Args, out: &mut String) -> R<()> {
             Ok(())
         }
         Some("remove" | "rm") => {
-            let spec = pos.next().ok_or_else(|| fail("usage", "folders remove needs a folder: its name, path or key (`quiet folders`)"))?;
+            let spec = pos.next().ok_or_else(|| fail("usage", "folders remove needs a folder: its name, path or key (`quiet-lzjin folders`)"))?;
             let mut tops = top_folders(true)?;
             let path = std::path::absolute(spec).ok().filter(|p| p.exists()).map(|p| canonical(&p));
             let mut hits: Vec<&TopFolder> = tops.folders.iter().filter(|r| r.key == spec || path.as_ref().is_some_and(|p| *p == canonical(&r.path))).collect();
             if hits.is_empty() { hits = tops.folders.iter().filter(|r| r.name().to_lowercase() == spec.trim_end_matches(['/', '\\']).to_lowercase()).collect(); }
             let r = match hits.as_slice() {
                 [r] => (r.key.clone(), r.name(), r.path.clone()),
-                [] => return Err(fail("not_found", format!("no top-level folder {spec:?}")).hint("`quiet folders` lists them with their paths and keys")),
+                [] => return Err(fail("not_found", format!("no top-level folder {spec:?}")).hint("`quiet-lzjin folders` lists them with their paths and keys")),
                 many => return Err(fail("ambiguous", format!("{} folders are called {spec:?}: {}", many.len(), many.iter().map(|r| format!("{} (key {})", r.path.display(), r.key)).collect::<Vec<_>>().join(", "))).hint("pass its path or key instead")),
             };
             if a.has("dry-run") {
@@ -113,10 +113,10 @@ fn app_key(s: &Session, key: &str) -> R<String> {
     if !s.alone { return Ok(key.to_string()); }
     let dir = canonical(&s.top_dir(key));
     TopFolders::entries().0.into_iter().find(|e| canonical(&e.path) == dir).map(|e| e.key)
-        .ok_or_else(|| fail("not_open", format!("{} is not open in Quiet", dir.display())).hint(format!("`quiet folders add {}` adds it to the sidebar", dir.display())))
+        .ok_or_else(|| fail("not_open", format!("{} is not open in Quiet", dir.display())).hint(format!("`quiet-lzjin folders add {}` adds it to the sidebar", dir.display())))
 }
 
-/// `quiet open DOC[#REF]` / `quiet open --folder FOLDER`: the app shows it.
+/// `quiet-lzjin open DOC[#REF]` / `quiet-lzjin open --folder FOLDER`: the app shows it.
 pub fn open(s: &mut Session, a: &Args, out: &mut String) -> R<()> {
     let (target, shown) = match (a.get("folder"), a.pos.first()) {
         _ if a.has("trash") => { if a.get("folder").is_some() || !a.pos.is_empty() { return Err(fail("usage", "quiet open --trash takes nothing else")); } (Target::Trash, "the trash".to_string()) }

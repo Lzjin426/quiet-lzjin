@@ -1,20 +1,20 @@
 # quiet: the Quiet library for agents
 
-`quiet` reads, searches and edits a Quiet library: a folder of documents
+`quiet-lzjin` reads, searches and edits a Quiet library: a folder of documents
 (`.xml` DocxXML and `.md` Markdown), boards (`.excalidraw`) and 数据库
-(`.sqlite`). `quiet guide` prints this guide as the installed `quiet` knows
-it; `quiet help COMMAND` shows one command in detail.
+(`.sqlite`). `quiet-lzjin guide` prints this guide as the installed `quiet-lzjin` knows
+it; `quiet-lzjin help COMMAND` shows one command in detail.
 
 The library is plain files, and you may read them directly. Edit through
-`quiet` instead: it keeps the structure valid, rewrites links when a document
+`quiet-lzjin` instead: it keeps the structure valid, rewrites links when a document
 moves, keeps the replaced text as a version, and refuses to overwrite a
 change made since you read. A person may have the same document open in the
 app; a clean editor there takes in what you wrote.
 
 ## Two ways in
 
-- **Commands** for one step: `quiet outline 周报`, `quiet insert 周报 --after '#3~k7f2' --md '...'`.
-- **`quiet run`** for anything with a loop, a filter or several steps: a short
+- **Commands** for one step: `quiet-lzjin outline 周报`, `quiet-lzjin insert 周报 --after '#3~k7f2' --md '...'`.
+- **`quiet-lzjin run`** for anything with a loop, a filter or several steps: a short
   JavaScript script against `lib`. Intermediate results stay in the script;
   only what you print or return comes back. The whole script is one
   transaction: if it throws, nothing is written.
@@ -31,7 +31,7 @@ judgement on the previous result.
   the block moved, it is still found; if the block itself changed or is
   gone, the command fails with `stale_ref` instead of touching another block.
   So you can use refs from an earlier read; on `stale_ref`, read again.
-- On the command line the block may also be the next argument: `quiet delete 周报 风险 --section`.
+- On the command line the block may also be the next argument: `quiet-lzjin delete 周报 风险 --section`.
 - A bare position (`#3`) or a heading's text (`'本周进展'`) also works, unchecked;
   a text that several headings contain fails with `ambiguous_ref`, listing their refs.
 - `--section` (or `{section: true}`) extends a heading to its section: the
@@ -41,63 +41,63 @@ judgement on the previous result.
   that heading's section, e.g. a new item at the end of a section's list.
 - Each read prints the document's **rev**. `--expect-rev REV` on a write fails
   with `stale_rev` if the document changed at all since.
-- Inside one `quiet run`, every block also has an **id** (`b17`) that stays put
+- Inside one `quiet-lzjin run`, every block also has an **id** (`b17`) that stays put
   however the script edits the document. Block objects carry both.
 
 ## Commands
 
 ```
-quiet ls [FOLDER] [-r] [--kind doc|md|board|table|folder]
-quiet find WORDS… [--in FOLDER] [--limit N]    documents holding every word, best first, with matching blocks
-quiet outline DOC                              headings with refs and section sizes; rev
-quiet read DOC[#REF] [--section|--no-heading] [--as md|text|xml|json] [--max-chars N]   the body (the title is the document's name); 40000 chars by default, 0: all
-quiet blocks DOC[#REF] [--kind K] [--grep TEXT] [--done|--undone]
-quiet links DOC                                @mentions out of DOC and into it
-quiet check                                    unreadable files, broken links, empty pages, unused assets
+quiet-lzjin ls [FOLDER] [-r] [--kind doc|md|board|table|folder]
+quiet-lzjin find WORDS… [--in FOLDER] [--limit N]    documents holding every word, best first, with matching blocks
+quiet-lzjin outline DOC                              headings with refs and section sizes; rev
+quiet-lzjin read DOC[#REF] [--section|--no-heading] [--as md|text|xml|json] [--max-chars N]   the body (the title is the document's name); 40000 chars by default, 0: all
+quiet-lzjin blocks DOC[#REF] [--kind K] [--grep TEXT] [--done|--undone]
+quiet-lzjin links DOC                                @mentions out of DOC and into it
+quiet-lzjin check                                    unreadable files, broken links, empty pages, unused assets
 
-quiet new TITLE [--in FOLDER] [--md TEXT|-] [--kind doc|md|board|table] [--fields A,B | --csv TEXT|-]
-quiet mkdir NAME [--in FOLDER]
-quiet insert DOC [--after|--before|--into|--end-of REF | --start | --end] --md TEXT|-
-quiet replace DOC#REF [--section] --md TEXT|-
-quiet delete DOC#REF [--section]
-quiet move DOC#REF --after|--before|--into|--end-of REF | --start | --end [--section]
-quiet set DOC#REF [--text TEXT] [--done|--undone] [--kind text|h1..h6|bullet|ordered|todo|quote|code]
-quiet rename DOC TITLE
-quiet mv DOC FOLDER          (within the document's top folder; its name alone: its top)
-quiet rm DOC                 to the trash (kept 30 days)
-quiet duplicate DOC [TITLE]  a copy beside it ("<title> 副本")
-quiet pin|unpin DOC          the sidebar's 置顶 list
+quiet-lzjin new TITLE [--in FOLDER] [--md TEXT|-] [--kind doc|md|board|table] [--fields A,B | --csv TEXT|-]
+quiet-lzjin mkdir NAME [--in FOLDER]
+quiet-lzjin insert DOC [--after|--before|--into|--end-of REF | --start | --end] --md TEXT|-
+quiet-lzjin replace DOC#REF [--section] --md TEXT|-
+quiet-lzjin delete DOC#REF [--section]
+quiet-lzjin move DOC#REF --after|--before|--into|--end-of REF | --start | --end [--section]
+quiet-lzjin set DOC#REF [--text TEXT] [--done|--undone] [--kind text|h1..h6|bullet|ordered|todo|quote|code]
+quiet-lzjin rename DOC TITLE
+quiet-lzjin mv DOC FOLDER          (within the document's top folder; its name alone: its top)
+quiet-lzjin rm DOC                 to the trash (kept 30 days)
+quiet-lzjin duplicate DOC [TITLE]  a copy beside it ("<title> 副本")
+quiet-lzjin pin|unpin DOC          the sidebar's 置顶 list
 
-quiet folders                the folders the app's sidebar lists (name, path, key, default)
-quiet folders add PATH [--force]     open a folder there, where it is (nothing copied)
-quiet folders remove NAME|PATH|KEY   off the sidebar; its files stay
-quiet open DOC[#REF]         show it in the app, scrolled to that block and selected (launches the app)
-quiet open --folder FOLDER | --trash   a folder's page, or the trash;  quiet new … --open: open what it made
+quiet-lzjin folders                the folders the app's sidebar lists (name, path, key, default)
+quiet-lzjin folders add PATH [--force]     open a folder there, where it is (nothing copied)
+quiet-lzjin folders remove NAME|PATH|KEY   off the sidebar; its files stay
+quiet-lzjin open DOC[#REF]         show it in the app, scrolled to that block and selected (launches the app)
+quiet-lzjin open --folder FOLDER | --trash   a folder's page, or the trash;  quiet new … --open: open what it made
 
-quiet table DOC[#REF] [--table T] [--view V] [--where 'FIELD OP VALUE']… [--any] [--sort F[:desc]]… [--group F]…
+quiet-lzjin table DOC[#REF] [--table T] [--view V] [--where 'FIELD OP VALUE']… [--any] [--sort F[:desc]]… [--group F]…
                  [--fields A,B] [--stats [sum,…]] [--as json|csv|md] [--limit N] [--offset N]
-quiet table add DOC[#REF] --set Field=Value … | --rows JSON|-
-quiet table update DOC[#REF] ROW --set Field=Value … | --rows JSON|-   (or --where COND… --set …)
-quiet table delete DOC[#REF] ROW… | --where COND…
-quiet table import DOC (--csv FILE|- | --rows JSON|-) [--create-fields]
-quiet table field add DOC NAME --type T [--options A,B] [--formula EXPR] [--link TABLE] [--lookup LINK.FIELD] [--format F] [--after F]
-quiet table field change DOC NAME [--name N] [--type T] [--add-option X] [--remove-option X] [--rename-option OLD=NEW] …
-quiet table field rename DOC NAME NEW | quiet table field delete DOC NAME…
-quiet table view DOC | view add DOC NAME [--kind K] | view set DOC NAME … | view rename DOC NAME NEW | view delete DOC NAME
-quiet table new DOC NAME [--fields A,B] | quiet table rename DOC NAME NEW | quiet table remove DOC NAME [--force]
-quiet board DOC[#REF] [--full]
-quiet board add DOC[#REF] --elements JSON|- [--replace]
-quiet board rm DOC[#REF] ID…
+quiet-lzjin table add DOC[#REF] --set Field=Value … | --rows JSON|-
+quiet-lzjin table update DOC[#REF] ROW --set Field=Value … | --rows JSON|-   (or --where COND… --set …)
+quiet-lzjin table delete DOC[#REF] ROW… | --where COND…
+quiet-lzjin table import DOC (--csv FILE|- | --rows JSON|-) [--create-fields]
+quiet-lzjin table field add DOC NAME --type T [--options A,B] [--formula EXPR] [--link TABLE] [--lookup LINK.FIELD] [--format F] [--after F]
+quiet-lzjin table field change DOC NAME [--name N] [--type T] [--add-option X] [--remove-option X] [--rename-option OLD=NEW] …
+quiet-lzjin table field rename DOC NAME NEW | quiet table field delete DOC NAME…
+quiet-lzjin table view DOC | view add DOC NAME [--kind K] | view set DOC NAME … | view rename DOC NAME NEW | view delete DOC NAME
+quiet-lzjin table new DOC NAME [--fields A,B] | quiet table rename DOC NAME NEW | quiet table remove DOC NAME [--force]
+quiet-lzjin board DOC[#REF] [--full]
+quiet-lzjin board add DOC[#REF] --elements JSON|- [--replace]
+quiet-lzjin board rm DOC[#REF] ID…
 
-quiet history DOC [VERSION]  versions kept (1 = newest), or what changed since one
-quiet restore DOC VERSION    put DOC back as it was (undoable: the current text is kept first)
-quiet trash                  what is in the trash
-quiet untrash NAME           bring a document back
-quiet import FILE… [--in FOLDER]   .md/.txt, .xml, .csv/.tsv (as a 数据库), .excalidraw
-quiet guide import [--in FOLDER] [--lang zh|en]   Quiet's 开始指南 as a new folder
+quiet-lzjin history DOC [VERSION]  versions kept (1 = newest), or what changed since one
+quiet-lzjin restore DOC VERSION    put DOC back as it was (undoable: the current text is kept first)
+quiet-lzjin trash                  what is in the trash
+quiet-lzjin untrash NAME           bring a document back
+quiet-lzjin import FILE… [--in FOLDER]   .md/.txt, .xml, .csv/.tsv (as a 数据库), .excalidraw
+quiet-lzjin guide import [--in FOLDER] [--lang zh|en]   Quiet's 开始指南 as a new folder
 
-quiet run [FILE|-] [-e CODE] [--timeout SECS]
-quiet call OP [JSON]         any operation by name, as run's lib calls it
+quiet-lzjin run [FILE|-] [-e CODE] [--timeout SECS]
+quiet-lzjin call OP [JSON]         any operation by name, as run's lib calls it
 ```
 
 Every write takes `--dry-run` (print what would change, write nothing) and
@@ -116,7 +116,7 @@ their links.
 **Where the library is.** Every folder the user has open in Quiet on
 this computer: its top folders. Paths start with one of them: the
 first part is the top folder's name (any case), e.g. `Quiet.md/工作/周报`;
-`quiet ls` lists the top folders, where each is on disk, and why one is
+`quiet-lzjin ls` lists the top folders, where each is on disk, and why one is
 unavailable. Every path the CLI prints is such a path. A path or title only
 one document has works without the top folder; one that several have is
 `ambiguous`, listing them by path: pass the full path, or the id from
@@ -139,8 +139,8 @@ checkboxes, select options (missing ones are added), several options joined
 with commas, a link (关联) as the other table's first-field text or `r12`.
 Computed fields are read-only. `table` prints the file's tables and views and
 each field's type, options, formula, link or lookup (`--json`: `schema`).
-A new table: `quiet new 书单 --kind table --fields 书名,作者,状态`, or from CSV
-(types guessed from the values) with `--csv` or `quiet import file.csv`.
+A new table: `quiet-lzjin new 书单 --kind table --fields 书名,作者,状态`, or from CSV
+(types guessed from the values) with `--csv` or `quiet-lzjin import file.csv`.
 
 Read what you need, not the whole table: `--view V` shows a view as the app
 does (its 筛选, 排序, 分组, hidden fields); `--where 'FIELD OP VALUE'`
@@ -173,25 +173,25 @@ x/y is drawn from edge to edge and bound to both (ids may name elements
 already on the board). `added` names the new shapes, then the arrows; the
 text inside a shape is its label, listed with it. Place new shapes beside
 the current bounds.
-A new board: `quiet new 架构图 --kind board`.
+A new board: `quiet-lzjin new 架构图 --kind board`.
 
 ## The app
 
-`quiet folders add` / `remove` change the sidebar's list as 添加文件夹 / 从侧栏移除
+`quiet-lzjin folders add` / `remove` change the sidebar's list as 添加文件夹 / 从侧栏移除
 do; a running app follows within a couple of seconds. A folder that is a code
 project or holds a great many files fails with `confirm` (the app asks first):
 ask the user, then pass `--force`. A disk's top, the home folder or a system
 folder is refused (`too_broad`).
 
-`quiet open` hands the app a `quietmd://` link, which only navigates: use it
-to show the user what you wrote (`quiet open 周报#风险` after an insert there).
+`quiet-lzjin open` hands the app a `quietmd://` link, which only navigates: use it
+to show the user what you wrote (`quiet-lzjin open 周报#风险` after an insert there).
 It changes nothing in the library. `--dry-run` prints the link without
 opening it.
 
 ## Script API
 
-Write the script to a file and run `quiet run script.js`; short ones go in
-`quiet run -e '…'`, and `quiet run -` reads it from stdin.
+Write the script to a file and run `quiet-lzjin run script.js`; short ones go in
+`quiet-lzjin run -e '…'`, and `quiet-lzjin run -` reads it from stdin.
 Top-level `await` and `return` work; a returned value is printed. `help()` and
 `help("name")` print this section from inside a script.
 
@@ -202,7 +202,7 @@ Top-level `await` and `return` work; a returned value is printed. `help()` and
 - `lib.mkdir(name, {folder})`
 - `lib.check()` → `{documents, issues: [{path, code, message}]}`
 - `lib.trash()` → `[{id, title, folder, deleted}]`; `lib.untrash(name)`
-- `lib.call(op, args)` → any operation, as `quiet call`; `load` is the one `lib.doc` uses (a document's path, title, rev… loaded into the script). It used to be called `open`, a name that still works for one more version, with a warning; `quiet open` is something else: it shows a document in the app
+- `lib.call(op, args)` → any operation, as `quiet-lzjin call`; `load` is the one `lib.doc` uses (a document's path, title, rev… loaded into the script). It used to be called `open`, a name that still works for one more version, with a warning; `quiet-lzjin open` is something else: it shows a document in the app
 - `doc.path`, `doc.title`, `doc.kind`, `doc.rev`, `doc.block_count`
 - `doc.outline()` → `{headings: [{ref, level, text, chars}], top?, chars, …}`
 - `doc.blocks({kind, grep, done, within})` → `[{ref, id, kind, text, depth, level?, done?, children?}]`
@@ -229,7 +229,7 @@ is taken, a row object works too. Errors thrown by `lib` carry `code` and
 `hint`; catch them to recover inside the script.
 
 The script runs in a sandbox: no files, network or processes, only `lib`
-(so no `import`; run `quiet import` from the shell). It stops after 60 s
+(so no `import`; run `quiet-lzjin import` from the shell). It stops after 60 s
 (`--timeout`). A document or board made with `lib.create` can be read and
 edited in the same script; it is written when the script ends (so it cannot
 be mentioned with `[[…]]` until the next run). A new 数据库 can be filled from
@@ -263,7 +263,7 @@ for (const h of doc.outline().headings.filter(h => h.level === 2)) {
 ```
 
 ```sh
-quiet insert 方案 --end --md $'## 拆分后的文档\n- [[方案拆分/背景]]\n- [[方案拆分/目标]]'
+quiet-lzjin insert 方案 --end --md $'## 拆分后的文档\n- [[方案拆分/背景]]\n- [[方案拆分/目标]]'
 ```
 
 Check off every todo that mentions a shipped feature, then show what is left:
@@ -285,10 +285,10 @@ return books.table({ where: "状态 != 读完", limit: 0 }).total;
 Give a 数据库 a 看板 of what is being read, with a score column:
 
 ```sh
-quiet table field add 书单 评分 --type rating --format stars=5
-quiet table view add 书单 在读 --kind kanban
-quiet table view set 书单 在读 --where '状态 != 读完' --sort 评分:desc --stack 状态
-quiet table 书单 --view 在读 --stats --as md
+quiet-lzjin table field add 书单 评分 --type rating --format stars=5
+quiet-lzjin table view add 书单 在读 --kind kanban
+quiet-lzjin table view set 书单 在读 --where '状态 != 读完' --sort 评分:desc --stack 状态
+quiet-lzjin table 书单 --view 在读 --stats --as md
 ```
 
 Draw a flow on a new board from a document's headings (an arrow with
@@ -308,7 +308,7 @@ board.addToBoard(steps.flatMap((h, i) => [
 - Look before you edit: `outline` for structure, `read DOC#REF --section` for a part.
 - Long documents: `outline` first, then read only the sections you need.
 - Use `--dry-run` on a large change and read the diff before writing it.
-- Made a mistake? `quiet history DOC` and `quiet restore DOC 1` undo your last save.
+- Made a mistake? `quiet-lzjin history DOC` and `quiet-lzjin restore DOC 1` undo your last save.
 - Consecutive list items read as one list. To add a separate list after
   another (at the end of a document, say), start it with a heading or a line of text.
 - In a script, print a small result (counts, paths, refs), not whole documents.

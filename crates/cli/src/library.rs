@@ -22,7 +22,7 @@ impl Session {
             Ok(n) if n >= 1 && n <= list.len() && s.len() < 6 => list.get(n - 1).cloned(),
             _ => list.iter().find(|v| v.name == s || v.label.as_deref() == Some(s)).cloned(),
         };
-        hit.ok_or_else(|| fail("not_found", format!("no version {spec:?} ({} kept)", list.len())).hint("`quiet history DOC` lists them; 1 is the newest"))
+        hit.ok_or_else(|| fail("not_found", format!("no version {spec:?} ({} kept)", list.len())).hint("`quiet-lzjin history DOC` lists them; 1 is the newest"))
     }
 
     /// Versions of a document, newest first; with `version`, what changed from it to now.
@@ -83,14 +83,14 @@ impl Session {
         match hits.as_slice() {
             // Back into the top-level folder whose 回收站 it is in.
             [(k, t)] => { self.pending.push(Pending::Untrash { top: k.clone(), id: t.id.clone(), title: t.title.clone() }); Ok(json!({ "title": t.title, "folder": self.top_name(k), "untrash": true })) }
-            [] => Err(fail("not_found", format!("nothing called {spec:?} in the trash")).hint("`quiet trash` lists it")),
+            [] => Err(fail("not_found", format!("nothing called {spec:?} in the trash")).hint("`quiet-lzjin trash` lists it")),
             many => Err(fail("ambiguous", format!("{} items match {spec:?}: {}", many.len(), many.iter().map(|(k, t)| format!("{} ({}, in {})", t.title, t.id, self.top_name(k))).collect::<Vec<_>>().join(", "))).hint("pass the id")),
         }
     }
 
     /// A file from outside the library, brought in when the command ends.
     pub(crate) fn import(&mut self, a: &Value) -> R<Value> {
-        if self.sandbox { return Err(fail("sandbox", "a script cannot read files outside the library").hint("run `quiet import FILE` from the shell")); }
+        if self.sandbox { return Err(fail("sandbox", "a script cannot read files outside the library").hint("run `quiet-lzjin import FILE` from the shell")); }
         let path = PathBuf::from(need(a, "path")?);
         if !path.is_file() { return Err(fail("not_found", format!("no file {}", path.display()))); }
         kind_of_file(&path)?;
@@ -103,14 +103,14 @@ impl Session {
 }
 
 impl Session {
-    /// `quiet guide import`: this build's 开始指南 as a new folder (numbered when the name is
+    /// `quiet-lzjin guide import`: this build's 开始指南 as a new folder (numbered when the name is
     /// taken) at the top of the top-level folder `--in` names, else the one Quiet first put
     /// them in (the default library), else the first; in `--lang zh|en`, else Quiet's language.
     pub(crate) fn guide_import(&mut self, a: &Value) -> R<Value> {
         let top = match arg(a, "folder") {
             Some(spec) => match self.landing(Some(spec))? {
                 (top, None) => top,
-                _ => return Err(fail("usage", "the guide goes to the top of a top-level folder")).map_err(|f| f.hint("pass one of the folders `quiet ls` lists, e.g. --in \"Quiet Notes\"")),
+                _ => return Err(fail("usage", "the guide goes to the top of a top-level folder")).map_err(|f| f.hint("pass one of the folders `quiet-lzjin ls` lists, e.g. --in \"Quiet Notes\"")),
             },
             None => { let home = Store::legacy_dir(); match self.tops.folders.iter().find(|r| r.store.is_some() && r.path == home) { Some(r) => r.key.clone(), None => self.landing(None)?.0 } }
         };

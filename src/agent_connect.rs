@@ -14,29 +14,29 @@ use gpui::{prelude::FluentBuilder, *};
 use {crate::design::ButtonSize, std::path::PathBuf};
 
 /// What the agent follows to install the skill and the CLI (`docs/AGENT_INSTALL.md`).
-const GUIDE: &str = "https://github.com/s1dashu/quiet-md/blob/main/docs/AGENT_INSTALL.md";
+const GUIDE: &str = "https://github.com/Lzjin426/quiet-lzjin/blob/main/docs/AGENT_INSTALL.md";
 
 /// The sentence to paste to the agent.
 fn prompt() -> String {
-    crate::localized_format!("按照 {} 安装 Quiet 的 skill 和 CLI。", "Install the Quiet skill and CLI by following {}", GUIDE)
+    crate::localized_format!("按照 {} 安装 quiet-lzjin 的 skill 和 CLI。", "Install the quiet-lzjin skill and CLI by following {}", GUIDE)
 }
 
 /// The skill's install line (Vercel's `skills` CLI, the agents' common installer).
-const SKILL_ADD: &str = "npx skills add s1dashu/quiet-md";
+const SKILL_ADD: &str = "npx skills add Lzjin426/quiet-lzjin";
 
 /// The `quiet` beside the app's own binary (in the .app on macOS, the install
 /// folder on Windows, `bin/` on Linux).
 #[cfg(target_os = "macos")]
 fn bundled_cli() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    let p = exe.parent()?.join(if cfg!(windows) { "quiet.exe" } else { "quiet" });
+    let p = exe.parent()?.join(if cfg!(windows) { "quiet-lzjin.exe" } else { "quiet-lzjin" });
     p.is_file().then_some(p)
 }
 
 /// macOS: the link 安装命令行工具 makes, in a folder of the user's own (no
 /// administrator password).
 #[cfg(target_os = "macos")]
-fn link_path() -> Option<PathBuf> { dirs::home_dir().map(|h| h.join(".local/bin/quiet")) }
+fn link_path() -> Option<PathBuf> { dirs::home_dir().map(|h| h.join(".local/bin/quiet-lzjin")) }
 
 /// Whether `quiet` in the link folder is this app's.
 #[cfg(target_os = "macos")]
@@ -86,7 +86,7 @@ fn small(s: &'static str) -> Div { div().text_size(px(geo().text_xs)).line_heigh
 
 /// 设置 › Agent: the skill's install line, a prompt for the agent, the CLI.
 pub(crate) fn page(cx: &mut Context<Workspace>) -> AnyElement {
-    let skill = part(tr("安装 Skill", "Install the skill"), Some(tr("推荐", "Recommended")), tr("把这行粘贴给你的 Agent，它会自己装好，之后就知道怎么用 Quiet。", "Paste this line to your agent. It installs itself and learns how to use Quiet."), vec![
+    let skill = part(tr("安装 Skill", "Install the skill"), Some(tr("推荐", "Recommended")), tr("把这行粘贴给你的 Agent，它会自己装好，之后就知道怎么用 quiet-lzjin。", "Paste this line to your agent. It installs itself and learns how to use quiet-lzjin."), vec![
         code("copy-skill", SKILL_ADD.into(), cx).into_any_element(),
     ]);
     let ask = part(tr("让 Agent 帮你安装", "Let your agent set it up"), None, tr("或者把这句话发给你的 Agent。", "Or copy this to your agent."), vec![

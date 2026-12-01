@@ -59,7 +59,7 @@ pub fn text(op: &str, v: &Value) -> String {
         "read" => {
             o += &s(v, "text");
             if !o.ends_with('\n') { o.push('\n'); }
-            if v.get("truncated").is_some() { o += "…[truncated: read a section with DOC#REF --section (refs from `quiet outline`), or pass --max-chars N (0: all)]\n"; }
+            if v.get("truncated").is_some() { o += "…[truncated: read a section with DOC#REF --section (refs from `quiet-lzjin outline`), or pass --max-chars N (0: all)]\n"; }
         }
         "links" => {
             o += &format!("{}\nout:\n", s(v, "path"));

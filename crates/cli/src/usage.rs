@@ -6,7 +6,7 @@
 //! A run only counts, in `<data dir>/quiet-md/cli-usage.json`; finished days
 //! go out at most once an hour, in a background `quiet` that posts them with
 //! `curl` (as the app's update check fetches) and forgets them once accepted.
-//! Off with `quiet telemetry off`, `DO_NOT_TRACK` or `QUIET_NO_TELEMETRY`,
+//! Off with `quiet-lzjin telemetry off`, `DO_NOT_TRACK` or `QUIET_NO_TELEMETRY`,
 //! in CI, and when 匿名使用统计 is off in the app's 设置 › 通用 (untouched, it
 //! follows 自动检查更新): then nothing is written either.
 
@@ -18,6 +18,9 @@ use serde_json::{Value, json};
 use crate::fail::{R, fail};
 
 const URL: &str = "https://telemetry.quiet.md/v1/cli";
+
+/// quiet-lzjin fork: the CLI never reports usage upstream.
+const FORK_TELEMETRY: bool = false;
 /// Days kept waiting to be sent (a computer offline for longer loses the oldest).
 const KEEP: usize = 31;
 /// The commands counted by name; anything else counts as `other`.
@@ -25,11 +28,11 @@ const NAMES: &[&str] = &["ls", "find", "outline", "read", "blocks", "links", "ch
     "rename", "mv", "rm", "table", "table add", "table update", "table delete", "table import", "table field", "table view", "table new", "table rename", "table remove", "board", "board add", "board rm", "history", "restore", "trash",
     "untrash", "import", "run", "call", "skill", "help", "telemetry", "mcp", "folders", "folders add", "folders remove", "open", "pin", "unpin", "duplicate", "guide import"];
 
-const NOTICE: &str = "quiet counts how often its commands run (which ones and how many, under a random id; never your notes or arguments) and sends those counts once a day to telemetry.quiet.md. Turn it off with `quiet telemetry off` or in Quiet's Settings › General › Anonymous usage statistics; `quiet telemetry status` shows what is sent.";
+const NOTICE: &str = "quiet counts how often its commands run (which ones and how many, under a random id; never your notes or arguments) and sends those counts once a day to telemetry.quiet.md. Turn it off with `quiet-lzjin telemetry off` or in Quiet's Settings › General › Anonymous usage statistics; `quiet-lzjin telemetry status` shows what is sent.";
 
 fn file() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("QUIET_TELEMETRY_FILE") { return Some(PathBuf::from(p)); }
-    Some(dirs::data_local_dir()?.join("quiet-md").join("cli-usage.json"))
+    Some(dirs::data_local_dir()?.join("quiet-lzjin").join("cli-usage.json"))
 }
 
 fn url() -> String { std::env::var("QUIET_TELEMETRY_URL").unwrap_or_else(|_| URL.to_string()) }
@@ -38,6 +41,7 @@ fn set(v: &str) -> bool { !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("
 
 /// Why counting is off, if it is; the file's own switch aside.
 fn blocked() -> Option<&'static str> {
+    if !FORK_TELEMETRY { return Some("the quiet-lzjin fork does not report usage") }
     let env = |k: &str| std::env::var(k).is_ok_and(|v| set(&v));
     if env("DO_NOT_TRACK") { return Some("DO_NOT_TRACK is set"); }
     if env("QUIET_NO_TELEMETRY") { return Some("QUIET_NO_TELEMETRY is set"); }
@@ -122,7 +126,7 @@ pub fn count(command: &str, ok: bool) {
     }
 }
 
-/// `quiet __send-usage` (started by `count`): post the finished days and forget the ones accepted.
+/// `quiet-lzjin __send-usage` (started by `count`): post the finished days and forget the ones accepted.
 pub fn send() -> i32 {
     if blocked().is_some() { return 0; }
     let Some(path) = file() else { return 0 };
@@ -152,7 +156,7 @@ pub fn send() -> i32 {
     0
 }
 
-/// `quiet telemetry [on|off|status]`.
+/// `quiet-lzjin telemetry [on|off|status]`.
 pub fn command(arg: Option<&str>) -> R<String> {
     let path = file().ok_or_else(|| fail("io", "no data folder to keep the counts in"))?;
     let mut v = read(&path);
@@ -171,9 +175,9 @@ pub fn command(arg: Option<&str>) -> R<String> {
         None | Some("status") => {
             let on = v.get("enabled").and_then(Value::as_bool) != Some(false);
             let mut out = match (on, blocked()) {
-                (false, _) => "usage counting: off (`quiet telemetry on` turns it on)\n".to_string(),
+                (false, _) => "usage counting: off (`quiet-lzjin telemetry on` turns it on)\n".to_string(),
                 (true, Some(why)) => format!("usage counting: off while {why}\n"),
-                (true, None) => "usage counting: on (`quiet telemetry off` turns it off)\n".to_string(),
+                (true, None) => "usage counting: on (`quiet-lzjin telemetry off` turns it off)\n".to_string(),
             };
             out += &format!("counts kept in {}\n", path.display());
             if let Some(id) = v.get("id").and_then(Value::as_str) { out += &format!("id {id}\n"); }

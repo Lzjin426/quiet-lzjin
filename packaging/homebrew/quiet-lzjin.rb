@@ -1,4 +1,4 @@
-cask "quietmd" do
+cask "quiet-lzjin" do
   arch arm: "arm64", intel: "x86_64"
 
   version "0.1.13"
@@ -20,19 +20,19 @@ cask "quietmd" do
   auto_updates true
   depends_on macos: :ventura
 
-  # The zip names the bundle quiet.md.app (its name before 0.2.1) for older updaters; it installs as Quiet.app.
-  app "quiet.md.app", target: "Quiet.app"
+  # The zip names the bundle quiet.md.app (its name before 0.2.1) for older updaters; it installs as quiet-lzjin.app.
+  app "quiet.md.app", target: "quiet-lzjin.app"
   # The `quiet` command line tool inside the app, linked onto the PATH. Releases up to 0.1.14 do not
   # have it: the tap's cask takes this line from the first release that does.
-  binary "#{appdir}/Quiet.app/Contents/MacOS/quiet"
+  binary "#{appdir}/quiet-lzjin.app/Contents/MacOS/quiet-lzjin"
 
   # The library (~/Documents/Quiet Notes by default, Quiet.md from earlier versions) holds the user's notes and is never removed.
   zap trash: [
     "~/Library/Application Support/quiet-md",
-    "~/Library/Caches/com.s1dashu.quietmd",
+    "~/Library/Caches/com.s1dashu.quiet-lzjin",
     "~/Library/Caches/quiet-md",
-    "~/Library/Caches/quiet_md",
+    "~/Library/Caches/quiet-lzjin-app",
     "~/Library/Logs/quiet.md",
-    "~/Library/Preferences/com.s1dashu.quietmd.plist",
+    "~/Library/Preferences/com.s1dashu.quiet-lzjin.plist",
   ]
 end

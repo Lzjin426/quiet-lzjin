@@ -79,7 +79,10 @@ fn set(state: State, cx: &mut App) {
 }
 
 /// Starts the periodic check.
+/// quiet-lzjin fork: upstream releases are never fetched or installed.
+const FORK_UPDATE: bool = false;
 pub fn init(cx: &mut App) {
+    if !FORK_UPDATE { return }
     cx.set_global(Updater { state: State::Idle, told: None, last: None, forced: None, policy_last: None, policy_busy: false });
     cx.spawn(async |cx| {
         cx.background_executor().timer(Duration::from_secs(10)).await;
@@ -103,6 +106,7 @@ pub fn init(cx: &mut App) {
 /// A window came to the front: check again if the last check is over an
 /// hour old, so a copy left open learns of a release within hours, not 12.
 pub fn check_if_stale(cx: &mut App) {
+    if !FORK_UPDATE { return }
     let Some(u) = cx.try_global::<Updater>() else { return };
     // Before the first check (10s after launch) the timer has it.
     if !crate::settings::prefs().auto_update || u.last.is_none_or(|t| t.elapsed() < Duration::from_secs(3600)) { return }
@@ -113,6 +117,7 @@ pub fn check_if_stale(cx: &mut App) {
 /// failures and an up-to-date copy; the automatic check stays silent except
 /// for a toast, once per version, when there is something new.
 pub fn check(manual: bool, cx: &mut App) {
+    if !FORK_UPDATE { return }
     match state(cx) {
         // A finished download waits for 重启以更新.
         State::Checking | State::Downloading(_) | State::Ready(..) | State::Installing(_) => return,
@@ -361,6 +366,7 @@ fn fetch_required() -> Result<Required, Error> {
 /// ([`blocking`]), else a banner at the foot of the window that leaves the
 /// notes usable (downloading, offline, a failed download or install).
 pub fn prompt(window: &mut Window, cx: &mut Context<crate::app::Workspace>) -> Option<AnyElement> {
+    if !FORK_UPDATE { return None }
     use crate::{settings::tr, theme::{self, craft}, ui};
     use crate::design::{Button, ButtonSize, Dialog, Popover, color, scrim};
     let f = forced(cx)?;
@@ -488,8 +494,8 @@ fn updates_dir() -> PathBuf {
     if let Some((_, dir)) = REDIRECT.get() { return dir.clone() }
     let base = dirs::cache_dir().unwrap_or_else(fdl_core::vfs::temp_dir);
     if cfg!(target_os = "macos") { base.join("com.s1dashu.quietmd").join("updates") }
-    else if cfg!(target_os = "linux") { base.join("quiet.md").join("updates").join(fdl_core::vfs::process_id().to_string()) }
-    else { base.join("quiet.md").join("updates") }
+    else if cfg!(target_os = "linux") { base.join("quiet-lzjin").join("updates").join(fdl_core::vfs::process_id().to_string()) }
+    else { base.join("quiet-lzjin").join("updates") }
 }
 
 /// Downloads, checks the signature and (macOS) unpacks; the path to install.

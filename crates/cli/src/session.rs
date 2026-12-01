@@ -1,4 +1,4 @@
-//! One CLI invocation or one `quiet run`: the library open, documents read
+//! One CLI invocation or one `quiet-lzjin run`: the library open, documents read
 //! in as needed, every change held in memory until `commit`. Nothing is
 //! written if the script fails; at commit, a document changed on disk since
 //! it was read (the app saved it, say) stops the whole commit.
@@ -35,7 +35,7 @@ pub struct Session {
     /// Pictures from outside the library new blocks show: copied into their
     /// top-level folder's assets at commit, before the documents that point at them are saved.
     pub(crate) assets: Vec<(PathBuf, PathBuf)>,
-    /// In `quiet run`: nothing outside the library (no `import`, no local pictures).
+    /// In `quiet-lzjin run`: nothing outside the library (no `import`, no local pictures).
     pub sandbox: bool,
     /// `--library DIR`: that folder on its own; paths start in it, not with a top-level folder.
     pub(crate) alone: bool,
@@ -162,7 +162,7 @@ impl Session {
             None => TopFolders::open_with(TopFolders::entries().0, true, open_top),
         };
         if tops.folders.is_empty() {
-            return Err(fail("no_library", "Quiet has no folders open on this computer")).map_err(|f| f.hint("`quiet folders add PATH` adds the folder your notes are in (as 添加文件夹 in Quiet does), or pass --library DIR"));
+            return Err(fail("no_library", "Quiet has no folders open on this computer")).map_err(|f| f.hint("`quiet-lzjin folders add PATH` adds the folder your notes are in (as 添加文件夹 in Quiet does), or pass --library DIR"));
         }
         let mut s = Session { tops, entries: vec![], all: vec![], docs: vec![], tables: vec![], pending: vec![], assets: vec![], sandbox: false, alone: library.is_some() };
         s.refresh();
@@ -206,7 +206,7 @@ impl Session {
 
     /// `r`'s key, when it opens.
     fn usable(&self, r: &fdl_core::top_folders::TopFolder) -> R<String> {
-        if let Some(e) = &r.error { return Err(fail("unavailable", format!("{} ({}) cannot be opened: {e}", r.name(), r.path.display())).hint("`quiet ls` shows every top-level folder and whether it opens")); }
+        if let Some(e) = &r.error { return Err(fail("unavailable", format!("{} ({}) cannot be opened: {e}", r.name(), r.path.display())).hint("`quiet-lzjin ls` shows every top-level folder and whether it opens")); }
         Ok(r.key.clone())
     }
 
@@ -232,7 +232,7 @@ impl Session {
         let named = folders_named(&self.entries, s);
         match named.as_slice() {
             [e] => Ok(Some((e.top.clone(), Some(e.id.clone())))),
-            [] => Err(fail("not_found", format!("no folder {s:?}")).hint("paths start with a top-level folder: `quiet ls` lists the top-level folders, `quiet ls -r --kind folder` every folder")),
+            [] => Err(fail("not_found", format!("no folder {s:?}")).hint("paths start with a top-level folder: `quiet-lzjin ls` lists the top-level folders, `quiet-lzjin ls -r --kind folder` every folder")),
             _ => Err(self.ambiguous("folders", s, &named)),
         }
     }
@@ -263,7 +263,7 @@ impl Session {
     pub(crate) fn landing(&self, spec: Option<&str>) -> R<(String, Option<String>)> {
         if let Some(t) = self.locate(spec)? { return Ok(t); }
         let key = self.tops.first().map(|r| r.key.clone());
-        Ok((key.ok_or_else(|| fail("no_library", "none of Quiet's folders opens")).map_err(|f| f.hint("`quiet ls` says why; or pass --library DIR"))?, None))
+        Ok((key.ok_or_else(|| fail("no_library", "none of Quiet's folders opens")).map_err(|f| f.hint("`quiet-lzjin ls` says why; or pass --library DIR"))?, None))
     }
 
     /// Entry `e`'s path, its top-level folder first.
@@ -286,7 +286,7 @@ impl Session {
         if let Some(e) = self.docs_list().find(|e| e.id == s) { return Ok(e.id.clone()); }
         // A full path: in that top-level folder.
         if let Some((k, rest)) = self.split_top(spec)? {
-            if rest.is_empty() { return Err(fail("not_a_document", format!("{s:?} is a top-level folder")).hint(format!("`quiet ls {s}` lists what is in it"))); }
+            if rest.is_empty() { return Err(fail("not_a_document", format!("{s:?} is a top-level folder")).hint(format!("`quiet-lzjin ls {s}` lists what is in it"))); }
             match match_docs(self.docs_list().filter(|e| e.top == k), &rest) {
                 Ok(Some(e)) => return Ok(e.id.clone()),
                 Err(many) => return Err(self.ambiguous("documents", s, &many)),
@@ -301,7 +301,7 @@ impl Session {
         let low = s.to_lowercase();
         let near: Vec<String> = self.docs_list().filter(|e| e.meta.rel.to_lowercase().contains(&low) || e.title.to_lowercase().contains(&low)).take(5).map(|e| self.label(e)).collect();
         let f = fail("not_found", format!("no document {s:?}"));
-        Err(if near.is_empty() { f.hint("`quiet ls -r` lists every document") } else { f.hint(format!("did you mean: {}", near.join(", "))) })
+        Err(if near.is_empty() { f.hint("`quiet-lzjin ls -r` lists every document") } else { f.hint(format!("did you mean: {}", near.join(", "))) })
     }
 
     /// The document `[[spec]]` (or a link to a library file) in a document of
@@ -357,7 +357,7 @@ impl Session {
         named.retain(|e| e.top == top);
         match named.len() {
             1 => Ok(Some(named[0].id.clone())),
-            0 => Err(fail("not_found", format!("no folder {:?}", self.full_path(top, s))).hint("`quiet ls -r --kind folder` lists folders; `quiet mkdir` makes one")),
+            0 => Err(fail("not_found", format!("no folder {:?}", self.full_path(top, s))).hint("`quiet-lzjin ls -r --kind folder` lists folders; `quiet-lzjin mkdir` makes one")),
             _ => Err(self.ambiguous("folders", s, &named)),
         }
     }
@@ -473,7 +473,7 @@ impl Session {
         if let Some(r) = r && !o.contains_key("at") { o.insert("at".into(), json!(r)); }
         if o.remove("ref_is_after").and_then(|v| v.as_bool()) == Some(true) && let Some(r) = o.remove("at") { o.insert("after".into(), r); }
         if o.remove("need_ref").is_some() && !o.contains_key("at") {
-            return Err(fail("usage", "this command needs a block: DOC#REF").hint("refs come from `quiet outline DOC` or `quiet blocks DOC`"));
+            return Err(fail("usage", "this command needs a block: DOC#REF").hint("refs come from `quiet-lzjin outline DOC` or `quiet-lzjin blocks DOC`"));
         }
         o.remove("split");
         Ok(a)
@@ -485,7 +485,7 @@ impl Session {
             "ls" => self.ls(a),
             "find" => self.find(a),
             "load" => { let i = self.doc_arg(a)?; Ok(self.info(i)) }
-            // `open` until 0.3: `quiet open` is now showing a document in the app.
+            // `open` until 0.3: `quiet-lzjin open` is now showing a document in the app.
             "open" => { eprintln!("quiet: operation \"open\" is now \"load\" (open will stop working in a later version)"); self.call("load", a) }
             "outline" => self.outline(a),
             "read" => self.read(a),
@@ -504,9 +504,9 @@ impl Session {
                 let top = self.docs[i].top.clone();
                 // Within its top-level folder: each is a library of its own (its 回收站, its versions).
                 let folder = match self.locate(arg(a, "folder"))? {
-                    None => return Err(fail("bad_args", "a document goes in a top-level folder, not beside them").hint(format!("move it to its top: `quiet mv … {}`", self.top_name(&top)))),
+                    None => return Err(fail("bad_args", "a document goes in a top-level folder, not beside them").hint(format!("move it to its top: `quiet-lzjin mv … {}`", self.top_name(&top)))),
                     Some((k, f)) if k == top => f,
-                    Some(_) => return Err(fail("cross_folder", format!("{} is in {}; that folder is in another top-level folder", self.docs[i].path, self.top_name(&top))).hint("moving between top-level folders is not supported yet: create the document there (`quiet read` then `quiet new --in`) and `quiet rm` this one")),
+                    Some(_) => return Err(fail("cross_folder", format!("{} is in {}; that folder is in another top-level folder", self.docs[i].path, self.top_name(&top))).hint("moving between top-level folders is not supported yet: create the document there (`quiet-lzjin read` then `quiet-lzjin new --in`) and `quiet-lzjin rm` this one")),
                 };
                 self.pending.push(Pending::Move { id, folder });
                 Ok(json!({ "path": self.docs[i].path, "to": arg(a, "folder").unwrap_or("/") }))
@@ -553,7 +553,7 @@ impl Session {
             "board" => self.board(a),
             "board_add" => self.board_add(a),
             "board_remove" => self.board_remove(a),
-            _ => Err(fail("usage", format!("unknown operation {op:?}")).hint("`quiet help` lists the commands")),
+            _ => Err(fail("usage", format!("unknown operation {op:?}")).hint("`quiet-lzjin help` lists the commands")),
         }
     }
 
@@ -732,7 +732,7 @@ impl Session {
         blocks::each_block(list, &mut |b| {
             let BlockKind::Image { src, .. } = &mut b.kind else { return };
             let Some((from, to)) = crate::library::picture_copy(&dir, &assets, src, self.assets.len()) else { return };
-            if self.sandbox { err.get_or_insert_with(|| fail("sandbox", format!("a script cannot bring in {}", from.display())).hint("insert the picture with `quiet insert` from the shell")); return; }
+            if self.sandbox { err.get_or_insert_with(|| fail("sandbox", format!("a script cannot bring in {}", from.display())).hint("insert the picture with `quiet-lzjin insert` from the shell")); return; }
             *src = to.to_string_lossy().into_owned();
             self.assets.push((from, to));
         });
@@ -748,7 +748,7 @@ impl Session {
         match missing.first() {
             None => Ok(()),
             Some(t) => Err(fail("not_found", format!("[[{t}]]: no such document{}", if missing.len() > 1 { format!(" (nor {})", missing[1..].join(", ")) } else { String::new() }))
-                .hint("[[…]] takes a document's path or title (`quiet ls -r`); a document made in this script can be mentioned from the next run")),
+                .hint("[[…]] takes a document's path or title (`quiet-lzjin ls -r`); a document made in this script can be mentioned from the next run")),
         }
     }
 

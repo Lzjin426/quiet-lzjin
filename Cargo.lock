@@ -4298,21 +4298,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quiet_cli"
-version = "0.2.1"
-dependencies = [
- "anyhow",
- "dirs 7.0.0",
- "fdl_core",
- "rquickjs",
- "serde",
- "serde_json",
- "sha1_smol",
- "uuid",
-]
-
-[[package]]
-name = "quiet_md"
+name = "quiet-lzjin-app"
 version = "0.2.1"
 dependencies = [
  "anyhow",
@@ -4362,6 +4348,20 @@ dependencies = [
  "webview2-com",
  "windows 0.61.3",
  "windows-registry 0.5.3",
+]
+
+[[package]]
+name = "quiet_cli"
+version = "0.2.1"
+dependencies = [
+ "anyhow",
+ "dirs 7.0.0",
+ "fdl_core",
+ "rquickjs",
+ "serde",
+ "serde_json",
+ "sha1_smol",
+ "uuid",
 ]
 
 [[package]]

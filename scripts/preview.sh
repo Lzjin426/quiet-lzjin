@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Replace the running hand-test build (dist-preview) with target/release. It
-# runs as dist-preview/Quiet.md Preview.app (so it is never mistaken for the installed app) on the
+# runs as dist-preview/quiet-lzjin Preview.app (so it is never mistaken for the installed app) on the
 # saved preview library, or the default one (~/Documents/Quiet.md if it is there, else
 # ~/Documents/Quiet Notes, as the app picks). The app initializes the
 # bundled 开始指南 on first launch, just like an installed build.
@@ -22,12 +22,12 @@ as_installed=
 # the old default still named after a rename: library.json says where it went
 if [ -z "${QUIET_MD_HOME:-}" ] && { [ "$preview_library" = "$installed" ] || { [ -n "$located" ] && [ "$preview_library" = "$HOME/Documents/Quiet.md" ]; }; }; then as_installed=1; fi
 if [ -n "$as_installed" ]; then unset QUIET_MD_HOME; echo "preview.sh: the installed app's library ($installed), found as installed"; else export QUIET_MD_HOME="$preview_library"; fi
-app="$PWD/dist-preview/Quiet.md Preview.app"
-bin="$app/Contents/MacOS/quiet_md"
+app="$PWD/dist-preview/quiet-lzjin Preview.app"
+bin="$app/Contents/MacOS/quiet-lzjin-app"
 pkill -f "^$bin" || true
 # The bundle's earlier name, from before it said Preview.
-old="$PWD/dist-preview/quiet.md.app"
-pkill -f "^$old/Contents/MacOS/quiet_md" || true
+old="$PWD/dist-preview/quiet-lzjin.app"
+pkill -f "^$old/Contents/MacOS/quiet-lzjin-app" || true
 sleep 1
 rm -rf "$old"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -41,19 +41,19 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/app-icon.icns"
 rm -rf "$icon_tmp"
-cp target/release/quiet_md "$bin.bin"
+cp target/release/quiet-lzjin-app "$bin.bin"
 # Finder launches must use the same library as this script.
-if [ -n "$as_installed" ]; then printf '#!/bin/zsh\nunset QUIET_MD_HOME\nexec "${0:A:h}/quiet_md.bin" "$@"\n' > "$bin"
-else printf '#!/bin/zsh\nexport QUIET_MD_HOME=%q\nexec "${0:A:h}/quiet_md.bin" "$@"\n' "$preview_library" > "$bin"; fi
+if [ -n "$as_installed" ]; then printf '#!/bin/zsh\nunset QUIET_MD_HOME\nexec "${0:A:h}/quiet-lzjin-app.bin" "$@"\n' > "$bin"
+else printf '#!/bin/zsh\nexport QUIET_MD_HOME=%q\nexec "${0:A:h}/quiet-lzjin-app.bin" "$@"\n' "$preview_library" > "$bin"; fi
 chmod +x "$bin"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Quiet.md Preview</string>
-  <key>CFBundleDisplayName</key><string>Quiet.md Preview</string>
-  <key>CFBundleIdentifier</key><string>local.quietmd.preview</string>
-  <key>CFBundleExecutable</key><string>quiet_md</string>
+  <key>CFBundleName</key><string>quiet-lzjin Preview</string>
+  <key>CFBundleDisplayName</key><string>quiet-lzjin Preview</string>
+  <key>CFBundleIdentifier</key><string>local.quietlzjin.preview</string>
+  <key>CFBundleExecutable</key><string>quiet-lzjin-app</string>
   <key>CFBundleIconFile</key><string>app-icon.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)</string>

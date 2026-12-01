@@ -12,7 +12,7 @@ readme = "../../README.md"
 authors = ["s1dashu"]
 
 [[bin]]
-name = "quiet"
+name = "quiet-lzjin"
 path = "src/main.rs"
 
 [dependencies]

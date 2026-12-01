@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>quiet_md</string>
+	<string>quiet-lzjin-app</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.s1dashu.quietmd</string>
 	<key>CFBundleInfoDictionaryVersion</key>
