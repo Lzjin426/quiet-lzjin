@@ -69,3 +69,12 @@ See tools/harness/README.md for the full rules.
 - `grep` resolves to ugrep.
 - On macOS, use `sed -i ''` for in-place editing.
 - The `timeout` command is unavailable.
+
+## quiet-lzjin customisations
+
+This fork keeps a short list of custom features on top of upstream; everything else follows upstream.
+
+- Read `CUSTOMISATIONS.md` before every upstream sync. Where upstream gained the same feature, drop ours and mark it in the ledger. The step-by-step routine is `docs/UPSTREAM-SYNC.md`.
+- Custom commits start with `custom:`; `git log --grep '^custom:'` lists every local addition.
+- A feature that changes the document format (DocxXML, Markdown export, CLI block JSON) updates the round-trip fixture, the CLI and `skills/quiet-lzjin/` in the same batch.
+- The app, binaries, CLI command (`quiet-lzjin`), bundle id and skill all carry the quiet-lzjin name; upstream auto-update and anonymous usage reporting stay off in this fork.
